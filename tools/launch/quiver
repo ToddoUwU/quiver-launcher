@@ -135,6 +135,9 @@ if [[ -x $BIN ]]; then build_in_background_if_changed; else build_or_warn; fi
 [[ -x $BIN ]] || die "There is no working Quiver build. See $STATE/build.log"
 # Done alongside the start rather than before it: it's a quarter of a second, and updates begin later than that.
 quiver-settings backup session >/dev/null 2>>"$STATE/run.log" &
+# Second games folder on the HDD (installPath installs, 2026-12-12): same snapshots and watcher, own store.
+HDD_APPS=/media/toddday/MediaStorageTwo/QuiverApps
+[[ -d $HDD_APPS ]] && QUIVER_APPS_DIR=$HDD_APPS quiver-settings backup session >/dev/null 2>>"$STATE/run.log" &
 # One long run of a chatty game shouldn't leave a huge log forever.
 if [[ -f $STATE/run.log ]] && (($(stat -c %s "$STATE/run.log") > 20000000)); then mv -f "$STATE/run.log" "$STATE/run.log.1"; fi
 cd "${XDG_DATA_HOME:-$HOME/.local/share}/QuiverLauncher" || cd "$HOME"
@@ -144,6 +147,7 @@ QPID=$!
 # Auto-updates (per-app autoUpdate, verified releases only) are applied by Quiver while it runs; the watcher puts back
 # any settings file an update replaces, within ~5 s and before the game is played (log: settings-live/restores.log).
 quiver-settings watch "$QPID" >>"$STATE/run.log" 2>&1 &
+[[ -d $HDD_APPS ]] && QUIVER_APPS_DIR=$HDD_APPS quiver-settings watch "$QPID" >>"$STATE/run.log" 2>&1 &
 wait "$QPID"
 wait
 exit 0

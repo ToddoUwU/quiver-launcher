@@ -23,8 +23,11 @@
 set -uo pipefail
 
 APPS=${QUIVER_APPS_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/QuiverLauncher/Apps}
-LIB=$(dirname "$APPS")
-STORE=${XDG_STATE_HOME:-$HOME/.local/state}/quiver/settings-backups
+LIB=${XDG_DATA_HOME:-$HOME/.local/share}/QuiverLauncher
+# Games installed on the HDD (apps.json installPath, /media/toddday/MediaStorageTwo/QuiverApps since 2026-12-12) are a
+# second games folder: run with QUIVER_APPS_DIR=<that folder> and the snapshots/mirror get their own -<folder> suffix.
+SUFFIX=; [[ -n ${QUIVER_APPS_DIR:-} ]] && SUFFIX=-$(basename "$QUIVER_APPS_DIR")
+STORE=${XDG_STATE_HOME:-$HOME/.local/state}/quiver/settings-backups$SUFFIX
 KEEP=40
 
 die() { echo "quiver-settings: $*" >&2; exit 1; }
@@ -145,7 +148,7 @@ restore() {
 # Live mirror of each game's settings while its version.txt stays the same. When Quiver updates a game (version.txt
 # changes), every settings file that now differs from the last pre-update mirror was replaced by the update, so it is
 # put back. Settings changed in-game before the update were already mirrored, so they are kept. (2026-10-17)
-LIVE=${XDG_STATE_HOME:-$HOME/.local/state}/quiver/settings-live
+LIVE=${XDG_STATE_HOME:-$HOME/.local/state}/quiver/settings-live$SUFFIX
 watch_pass() {
   local d game ver last f n restored=()
   mkdir -p "$LIVE"

@@ -56,7 +56,7 @@ owner() {
   echo "$PPID"
 }
 
-unpacking() { compgen -G "$APPS/*/install-incomplete.txt" >/dev/null; }
+unpacking() { compgen -G "$APPS/*/install-incomplete.txt" >/dev/null || compgen -G "/media/toddday/MediaStorageTwo/QuiverApps/*/install-incomplete.txt" >/dev/null; }
 
 # Every process the tile started: members SESSION CGROUP
 members() {
