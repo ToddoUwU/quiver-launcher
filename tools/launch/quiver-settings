@@ -149,6 +149,22 @@ restore() {
 # changes), every settings file that now differs from the last pre-update mirror was replaced by the update, so it is
 # put back. Settings changed in-game before the update were already mirrored, so they are kept. (2026-10-17)
 LIVE=${XDG_STATE_HOME:-$HOME/.local/state}/quiver/settings-live$SUFFIX
+
+# Files a release ships as part of the game itself, never player settings. Putting the old copy back after an update
+# breaks the new version: on 2026-11-16 the psxrecomp setup kits (FF8, FF9, Diablo, Dino Crisis 1/2, RE3, Suikoden 1/2)
+# got their old game.toml, project-manifest.toml and BIOS profiles back and could no longer be rebuilt (found and
+# repaired 2026-12-12). psxrecomp keeps the player's choices in settings.toml and mods/state.toml, which still come back.
+# Plain bash pattern matching: this runs every few seconds.
+is_release_file() {
+  case $1 in
+    game.toml | build-release/game.toml | project-manifest.toml | catalog_identity.json | disc_identity.json) return 0 ;;
+    recomplauncher.json | rom_identity.txt) return 0 ;;
+    psxrecomp/* | recomp-ui/* | generated/* | mods/bundled/* | mods/packages/* | build-release/_deps/*) return 0 ;;
+    build-release/CMakeFiles/* | build-release/psxrecomp_*) return 0 ;;
+  esac
+  return 1
+}
+
 watch_pass() {
   local d game ver last f n restored=()
   mkdir -p "$LIVE"
@@ -162,6 +178,7 @@ watch_pass() {
     if [[ -n $last && -d $LIVE/$game ]]; then
       n=0
       while IFS= read -r -d '' f; do
+        is_release_file "$f" && continue
         cmp -s "$LIVE/$game/$f" "$d/$f" && continue
         mkdir -p "$(dirname "$d/$f")"
         cp -p --remove-destination -- "$LIVE/$game/$f" "$d/$f" && { restored+=("$game/$f"); n=$((n + 1)); }
