@@ -30,6 +30,7 @@ enable2 = true
 
 [controller]
 p1_device = "auto"
+p2_device = "auto"
 p1_mode = "digital"
 p1_deadzone = 3276
 multitap = true
