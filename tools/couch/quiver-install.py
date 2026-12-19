@@ -24,7 +24,7 @@ LIB = HOME / ".local/share/QuiverLauncher"
 APPS = LIB / "Apps"
 STAGE = HOME / ".local/state/quiver/staging/couch"
 PENDING = STAGE / "pending-entries.json"
-PROTON = HOME / ".steam/debian-installation/compatibilitytools.d/proton-cachyos-11.0-20261005-slr-x86_64_v3/proton"
+PROTON = HOME / ".steam/debian-installation/compatibilitytools.d/proton-cachyos-11.0-20261204-slr-x86_64_v3/proton"
 UA = {"User-Agent": "QuiverLauncher"}
 
 SKIP = re.compile(r"(?i)(arm64|aarch64|android|\.apk$|flatpak|steamdeck|switch|\.nro$|ps5|\.dmg$|macos|mac-|osx|"
